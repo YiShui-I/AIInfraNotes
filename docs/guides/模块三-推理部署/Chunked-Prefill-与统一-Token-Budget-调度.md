@@ -4,6 +4,7 @@ description: "1. Prefill 是怎么拖慢 Decode Prefill 是 Compute Bound：一�
 pubDate: 2026-12-10
 category: "inference-optimization"
 order: 20
+status: done
 tags: ["推理部署", "Chunked Prefill"]
 ---
 ## 1. Prefill 是怎么拖慢 Decode

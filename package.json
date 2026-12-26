@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build && pagefind --site dist && cp -r dist/pagefind public/pagefind",
+    "build": "astro check && astro build && pagefind --site dist && node scripts/sync-pagefind.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "convert": "python scripts/convert-notes.py"
+    "convert": "python scripts/convert-notes.py",
+    "new-log": "python scripts/new-log.py"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.8",
@@ -16,6 +17,7 @@
     "@astrojs/tailwind": "^6.0.2",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/noto-serif-sc": "^6.0.0",
     "@pagefind/default-ui": "^1.5.2",
     "@tailwindcss/typography": "^0.5.19",
     "astro": "^4.16.19",

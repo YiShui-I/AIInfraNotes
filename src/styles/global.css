@@ -2,13 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══════════════════════════════════════
+   Theme tokens — 纸感米白 + 墨绿
+   ═══════════════════════════════════════ */
+:root {
+  --c-bg: 247 243 234;        /* #f7f3ea 米白纸 */
+  --c-bg-soft: 241 235 222;   /* #f1ebde */
+  --c-surface: 253 251 247;   /* #fdfbf7 卡片 */
+  --c-ink: 31 42 38;          /* #1f2a26 墨色 */
+  --c-muted: 110 118 111;     /* #6e766f */
+  --c-line: 219 211 195;      /* #dbd3c3 */
+  --c-accent: 47 93 80;       /* #2f5d50 墨绿 */
+  --c-accent-soft: 220 232 225;
+  --c-warm: 176 106 63;       /* #b06a3f 赭红，用于点缀 */
+}
+
+html.dark {
+  --c-bg: 16 23 21;
+  --c-bg-soft: 22 31 28;
+  --c-surface: 23 33 30;
+  --c-ink: 234 228 213;
+  --c-muted: 150 155 145;
+  --c-line: 48 62 56;
+  --c-accent: 127 183 162;
+  --c-accent-soft: 30 52 45;
+  --c-warm: 212 148 101;
+}
+
 @layer utilities {
   .scrollbar-hide {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   .scrollbar-hide::-webkit-scrollbar {
-    display: none; /* Chrome/Safari/Opera */
+    display: none;
   }
 }
 
@@ -19,21 +46,25 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body {
+    background-color: rgb(var(--c-bg));
+    background-image: radial-gradient(rgb(var(--c-line) / 0.32) 0.55px, transparent 0.55px);
+    background-size: 20px 20px;
+  }
+
   ::selection {
-    background-color: rgba(0, 122, 255, 0.3);
+    background-color: rgb(var(--c-accent) / 0.25);
   }
 
   .sidebar-scroll::-webkit-scrollbar {
     width: 4px;
   }
-
   .sidebar-scroll::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.15);
+    background-color: rgb(var(--c-ink) / 0.15);
     border-radius: 2px;
   }
-
   .dark .sidebar-scroll::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: rgb(var(--c-ink) / 0.15);
   }
 }
 
@@ -41,17 +72,11 @@
    Navbar scroll state
    ═══════════════════════════════════════ */
 #site-header {
-  transition: box-shadow 0.3s ease;
+  transition: box-shadow 0.3s ease, background-color 0.3s ease;
 }
-
 #site-header.is-scrolled {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 2px rgb(var(--c-ink) / 0.04), 0 8px 24px -12px rgb(var(--c-ink) / 0.12);
 }
-
-.dark #site-header.is-scrolled {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
 @media (prefers-reduced-motion: reduce) {
   #site-header {
     transition: none !important;
@@ -59,19 +84,51 @@
 }
 
 /* ═══════════════════════════════════════
-   Code Block — Mac Window Style
+   Heatmap 热力图
    ═══════════════════════════════════════ */
-
-/* ── Light mode: override white to light gray ── */
-.prose pre.astro-code {
-  background-color: #f6f8fa !important;
+.heat-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.heat-0 {
+  background-color: rgb(var(--c-line) / 0.45);
+}
+.heat-1 {
+  background-color: rgb(var(--c-accent) / 0.22);
+}
+.heat-2 {
+  background-color: rgb(var(--c-accent) / 0.42);
+}
+.heat-3 {
+  background-color: rgb(var(--c-accent) / 0.68);
+}
+.heat-4 {
+  background-color: rgb(var(--c-accent));
 }
 
-/* ── Dark mode: switch Shiki theme via CSS variables ── */
+/* ═══════════════════════════════════════
+   Code Block — 纸感代码块
+   ═══════════════════════════════════════ */
+.prose pre.astro-code {
+  position: relative;
+  margin: 1.75em 0;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--c-line));
+  border-left: 3px solid rgb(var(--c-accent) / 0.7);
+  background-color: rgb(var(--c-bg-soft)) !important;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  box-shadow: 0 1px 2px rgb(var(--c-ink) / 0.03);
+}
 html.dark .prose pre.astro-code {
   background-color: var(--shiki-dark-bg) !important;
+  border-color: rgb(var(--c-line));
+  border-left-color: rgb(var(--c-accent) / 0.7);
 }
-
 html.dark .astro-code span {
   color: var(--shiki-dark) !important;
   background-color: var(--shiki-dark-bg) !important;
@@ -80,68 +137,27 @@ html.dark .astro-code span {
   text-decoration: var(--shiki-dark-text-decoration) !important;
 }
 
-/* ── Container ── */
-.prose pre.astro-code {
-  position: relative;
-  margin: 1.75em 0;
-  padding: 0;
-  border-radius: 8px;
-  border: 1px solid #e0e0e8;
-  border-left: 3px solid #059669;
-  overflow: hidden;
-  font-size: 0.875rem;
-  line-height: 1.7;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.1);
-}
-
-.dark .prose pre.astro-code {
-  border-color: #2a2a3e;
-  border-left-color: #34d399;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-
-/* ── Mac-style traffic-light dots ── */
-.prose pre.astro-code::before {
-  content: '';
-  display: block;
-  width: 12px;
-  height: 12px;
-  margin: 14px 0 0 16px;
-  border-radius: 50%;
-  background: #fc625d;
-  box-shadow: 20px 0 #fdbc40, 40px 0 #35cd4b;
-}
-
-/* ── Language label (top-right, subtle) ── */
 .prose pre.astro-code::after {
   content: attr(data-language);
   position: absolute;
-  top: 11px;
+  top: 9px;
   right: 14px;
   font-size: 0.65rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
-  color: rgba(0, 0, 0, 0.2);
+  color: rgb(var(--c-muted) / 0.75);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   user-select: none;
   pointer-events: none;
   transition: opacity 0.2s;
 }
-
-.dark .prose pre.astro-code::after {
-  color: rgba(255, 255, 255, 0.25);
-}
-
-/* Hide label for plaintext */
 .prose pre.astro-code[data-language="plaintext"]::after {
   display: none;
 }
-
-/* ── Code body ── */
 .prose pre.astro-code > code {
   display: block;
-  padding: 12px 1rem 1.25rem 0;
+  padding: 0.95rem 1.1rem 1.1rem 0;
   overflow-x: auto;
   background: transparent !important;
   font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -150,62 +166,35 @@ html.dark .astro-code span {
   line-height: inherit;
   counter-reset: line;
 }
-
-/* ── Line numbers via CSS counter ── */
 .prose pre.astro-code .line {
   display: inline-block;
   width: 100%;
 }
-
-/* Hide the trailing empty line that Shiki generates */
 .prose pre.astro-code .line:last-child:empty {
   display: none;
 }
-
 .prose pre.astro-code .line::before {
   counter-increment: line;
   content: counter(line);
   display: inline-block;
   width: 3ch;
-  margin-right: 1.5ch;
+  margin-right: 1.4ch;
   padding-left: 1ch;
   text-align: right;
-  color: rgba(0, 0, 0, 0.2);
+  color: rgb(var(--c-muted) / 0.45);
   user-select: none;
   font-size: 0.8em;
 }
-
-.dark .prose pre.astro-code .line::before {
-  color: rgba(255, 255, 255, 0.2);
-}
-
-/* ── Scrollbar ── */
 .prose pre.astro-code > code::-webkit-scrollbar {
   height: 6px;
 }
-
 .prose pre.astro-code > code::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .prose pre.astro-code > code::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: rgb(var(--c-ink) / 0.12);
   border-radius: 3px;
 }
-
-.prose pre.astro-code > code::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.2);
-}
-
-.dark .prose pre.astro-code > code::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.dark .prose pre.astro-code > code::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-}
-
-/* ── Prevent prose inline-code styles from leaking into code blocks ── */
 .prose pre.astro-code code {
   color: inherit;
   background: transparent;
@@ -216,9 +205,8 @@ html.dark .astro-code span {
 }
 
 /* ═══════════════════════════════════════
-   Copy Button (injected by CopyButton.astro)
+   Copy Button
    ═══════════════════════════════════════ */
-
 .prose pre.astro-code .copy-btn {
   position: absolute;
   top: 8px;
@@ -230,9 +218,9 @@ html.dark .astro-code span {
   font-size: 0.65rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: rgba(0, 0, 0, 0.4);
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: rgb(var(--c-muted));
+  background: rgb(var(--c-surface) / 0.85);
+  border: 1px solid rgb(var(--c-line));
   border-radius: 5px;
   cursor: pointer;
   opacity: 0;
@@ -242,68 +230,36 @@ html.dark .astro-code span {
   line-height: 1.5;
   backdrop-filter: blur(4px);
 }
-
-.dark .prose pre.astro-code .copy-btn {
-  color: #8b949e;
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
 .prose pre.astro-code:hover .copy-btn {
   opacity: 1;
 }
-
-/* On hover, hide the language label to avoid overlap */
 .prose pre.astro-code:hover::after {
   opacity: 0;
 }
-
 .prose pre.astro-code .copy-btn:hover {
-  color: rgba(0, 0, 0, 0.7);
-  background: rgba(0, 0, 0, 0.08);
-  border-color: rgba(0, 0, 0, 0.2);
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-accent) / 0.5);
 }
-
-.dark .prose pre.astro-code .copy-btn:hover {
-  color: #e6edf3;
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
 .prose pre.astro-code .copy-btn.copied {
-  color: #059669;
-  border-color: rgba(5, 150, 105, 0.3);
-}
-
-.dark .prose pre.astro-code .copy-btn.copied {
-  color: #3fb950;
-  border-color: rgba(63, 185, 80, 0.3);
+  color: rgb(var(--c-accent));
+  border-color: rgb(var(--c-accent) / 0.5);
 }
 
 /* ═══════════════════════════════════════
-   Tables (wrapped by rehype-table-wrap)
+   Tables
    ═══════════════════════════════════════ */
-
-/* ── Container: rounded card, scrolls horizontally on narrow screens ── */
 .prose .table-wrap {
   margin: 1.75em 0;
   overflow-x: auto;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgb(var(--c-line));
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgb(var(--c-ink) / 0.03);
   -webkit-overflow-scrolling: touch;
 }
-
-.dark .prose .table-wrap {
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 0, 0, 0.25);
-}
-
 .prose .table-wrap:focus-visible {
-  outline: 2px solid #007aff;
+  outline: 2px solid rgb(var(--c-accent));
   outline-offset: 2px;
 }
-
 .prose .table-wrap table {
   margin: 0;
   width: 100%;
@@ -311,217 +267,140 @@ html.dark .astro-code span {
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
-
-/* ── Header ── */
 .prose .table-wrap thead {
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid rgb(var(--c-line));
 }
-
 .prose .table-wrap thead th {
   padding: 0.7rem 1rem;
-  background-color: #f6f8fa;
-  color: #111827;
+  background-color: rgb(var(--c-bg-soft));
+  color: rgb(var(--c-ink));
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
   vertical-align: bottom;
 }
-
-.dark .prose .table-wrap thead {
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-}
-
-.dark .prose .table-wrap thead th {
-  background-color: rgba(255, 255, 255, 0.04);
-  color: #f3f4f6;
-}
-
-/* ── Body cells ── */
 .prose .table-wrap tbody td {
   padding: 0.65rem 1rem;
   min-width: 7.5rem;
-  color: #4b5563;
+  color: rgb(var(--c-ink) / 0.75);
   vertical-align: top;
 }
-
-/* First column is usually the row label */
 .prose .table-wrap tbody td:first-child {
-  color: #111827;
+  color: rgb(var(--c-ink));
   font-weight: 500;
 }
-
-.dark .prose .table-wrap tbody td {
-  color: #d1d5db;
-}
-
-.dark .prose .table-wrap tbody td:first-child {
-  color: #f3f4f6;
-}
-
 .prose .table-wrap tbody tr {
-  border-bottom: 1px solid #f0f1f3;
+  border-bottom: 1px solid rgb(var(--c-line) / 0.6);
   transition: background-color 0.15s ease;
 }
-
 .prose .table-wrap tbody tr:last-child {
   border-bottom: 0;
 }
-
 .prose .table-wrap tbody tr:nth-child(even) {
-  background-color: #fafbfc;
+  background-color: rgb(var(--c-bg-soft) / 0.45);
 }
-
 .prose .table-wrap tbody tr:hover {
-  background-color: rgba(0, 122, 255, 0.05);
+  background-color: rgb(var(--c-accent-soft) / 0.45);
 }
-
-.dark .prose .table-wrap tbody tr {
-  border-bottom-color: rgba(255, 255, 255, 0.05);
-}
-
-.dark .prose .table-wrap tbody tr:nth-child(even) {
-  background-color: rgba(255, 255, 255, 0.02);
-}
-
-.dark .prose .table-wrap tbody tr:hover {
-  background-color: rgba(10, 132, 255, 0.08);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .prose .table-wrap tbody tr {
-    transition: none;
-  }
-}
-
-/* ── Scrollbar ── */
 .prose .table-wrap::-webkit-scrollbar {
   height: 6px;
 }
-
 .prose .table-wrap::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: rgb(var(--c-ink) / 0.12);
   border-radius: 3px;
 }
 
-.dark .prose .table-wrap::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
 /* ═══════════════════════════════════════
-   Heading anchors (rehype-autolink-headings wraps the text in <a>)
-   Keep headings in heading color instead of link blue.
+   Headings / TOC / KaTeX / References / Mermaid
    ═══════════════════════════════════════ */
 .prose :is(h1, h2, h3, h4, h5, h6) > a[href^="#"] {
   color: inherit;
   font-weight: inherit;
   text-decoration: none;
 }
+.prose h2 {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, serif;
+}
+.prose h3 {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, serif;
+}
 
-/* ═══════════════════════════════════════
-   In-article TOC (the list right after "## 📑 目录")
-   Prose list spacing is tuned for body text; tighten it for link lists.
-   ═══════════════════════════════════════ */
 .prose h2[id="-目录"] + ul {
   line-height: 1.6;
 }
-
-.prose h2[id="-目录"] + ul li {
-  margin-top: 0.15em;
-  margin-bottom: 0.15em;
-}
-
+.prose h2[id="-目录"] + ul li,
 .prose h2[id="-目录"] + ul ul {
   margin-top: 0.15em;
   margin-bottom: 0.15em;
 }
 
-/* ═══════════════════════════════════════
-   KaTeX: long display formulas scroll instead of being cut off on mobile
-   ═══════════════════════════════════════ */
+.prose input[type='checkbox'] {
+  accent-color: rgb(var(--c-accent));
+  margin-right: 0.4em;
+}
+.prose li:has(> input[type='checkbox']) {
+  list-style: none;
+  margin-left: -1.35em;
+}
+
 .prose .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25em 0;
 }
 
-/* ═══════════════════════════════════════
-   References (wrapped by rehype-references)
-   ═══════════════════════════════════════ */
 .prose .references {
   font-size: 0.875rem;
   line-height: 1.6;
-  color: #6b7280;
+  color: rgb(var(--c-muted));
 }
-
 .prose .references :is(ul, ol) {
   margin-top: 0.75em;
   margin-bottom: 0.75em;
 }
-
 .prose .references li {
   margin-top: 0.3em;
   margin-bottom: 0.3em;
   color: inherit;
 }
-
 .prose .references li::marker {
-  color: #9ca3af;
+  color: rgb(var(--c-muted) / 0.7);
 }
-
 .prose .references a {
   font-weight: 400;
   overflow-wrap: anywhere;
 }
-
 .prose .references h3 {
   margin-top: 1.25em;
   margin-bottom: 0.25em;
   font-size: 0.9375rem;
 }
 
-.dark .prose .references {
-  color: #9ca3af;
-}
-
-.dark .prose .references li::marker {
-  color: #6b7280;
-}
-
-/* ═══════════════════════════════════════
-   Mermaid Diagrams
-   ═══════════════════════════════════════ */
-/* Tall diagrams render at natural size; wide ones scroll horizontally once
-   shrinking further would make the labels unreadable (see Layout.astro). */
 .mermaid {
   display: flex;
   margin: 1.75em 0;
   padding: 1.25rem 1rem;
   overflow-x: auto;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgb(var(--c-line));
   border-radius: 10px;
+  background: rgb(var(--c-surface));
   -webkit-overflow-scrolling: touch;
 }
-
-.dark .mermaid {
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
 .mermaid svg {
   max-width: 100%;
   height: auto;
   margin: 0 auto;
   flex-shrink: 0;
 }
-
 .mermaid::-webkit-scrollbar {
   height: 6px;
 }
-
 .mermaid::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: rgb(var(--c-ink) / 0.12);
   border-radius: 3px;
 }
 
-.dark .mermaid::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.1);
+/* 移动端阅读页抽屉用的细节 */
+.toc-indicator {
+  background-color: rgb(var(--c-accent));
 }

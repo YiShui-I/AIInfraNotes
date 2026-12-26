@@ -4,6 +4,7 @@ description: "5.1 CPU vs GPU：为什么深度学习选择 GPU 5.1.1 CPU与GPU�
 pubDate: 2026-08-18
 category: "prerequisites"
 order: 20
+status: done
 tags: ["基础知识"]
 ---
 ## 5.1 CPU vs GPU：为什么深度学习选择 GPU

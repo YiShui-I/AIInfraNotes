@@ -4,6 +4,7 @@ description: "1. CPU 拖了 GPU 的后腿 在我们利用CPU启动Kernel时，�
 pubDate: 2026-12-18
 category: "inference-optimization"
 order: 10
+status: done
 tags: ["推理部署", "Attention"]
 ---
 ## 1. CPU 拖了 GPU 的后腿

@@ -4,6 +4,7 @@ description: "1. Prefix Cache 的理论基础 Prefix Cache 成立的根本原因
 pubDate: 2026-12-10
 category: "inference-optimization"
 order: 50
+status: done
 tags: ["推理部署", "Prefix Cache"]
 ---
 ## 1. Prefix Cache 的理论基础

@@ -1,0 +1,123 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Heatmap from '../../components/Heatmap.astro';
+import { getSiteStats, type JournalMeta } from '../../utils/stats';
+import { formatMinutes } from '../../utils/site';
+import { GUIDE_CATEGORIES, CATEGORY_SLUGS } from '../../utils/categories';
+
+const stats = await getSiteStats({ weeks: 26 });
+const { journals, totalDays, totalMinutes, heatmapDays, heatmapWeeks } = stats;
+
+// 按月份分组（journals 已按日期倒序）
+const monthGroups: { key: string; label: string; items: JournalMeta[] }[] = [];
+for (const j of journals) {
+  const key = j.id.slice(0, 7);
+  const last = monthGroups[monthGroups.length - 1];
+  if (last && last.key === key) {
+    last.items.push(j);
+  } else {
+    const [y, m] = key.split('-');
+    monthGroups.push({ key, label: `${y}年${Number(m)}月`, items: [j] });
+  }
+}
+
+const filters = [
+  { slug: 'all', label: '全部' },
+  ...CATEGORY_SLUGS.map((s) => ({ slug: s, label: GUIDE_CATEGORIES[s].shortLabel })),
+];
+---
+
+<Layout title="日志" description="按时间记录每天学了什么：学习日志时间线与学习热力图。">
+  <div class="max-w-5xl mx-auto px-5 sm:px-6 py-10 md:py-14">
+    <header class="mb-8">
+      <p class="text-[11px] font-semibold tracking-[0.22em] text-accent uppercase mb-3">Journal</p>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-ink">学习日志</h1>
+          <p class="mt-2 text-sm text-muted">
+            共 {totalDays} 篇日志，累计投入 {formatMinutes(totalMinutes)}。按时间倒序排列。
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 热力图 -->
+    <section class="rounded-2xl border border-line bg-surface/80 p-5 sm:p-6 mb-8">
+      <h2 class="font-serif text-base font-semibold text-ink mb-4">学习热力图</h2>
+      <Heatmap days={heatmapDays} weeks={heatmapWeeks} />
+    </section>
+
+    <!-- 筛选 -->
+    <div class="flex flex-wrap items-center gap-2 mb-6">
+      {filters.map((f) => (
+        <button
+          type="button"
+          data-filter={f.slug}
+          class:list={[
+            'filter-chip px-3.5 py-1.5 rounded-full text-xs border transition-colors cursor-pointer',
+            f.slug === 'all'
+              ? 'bg-accent text-paper border-accent'
+              : 'bg-surface text-muted border-line hover:text-ink',
+          ]}
+        >
+          {f.label}
+        </button>
+      ))}
+    </div>
+
+    {monthGroups.length > 0 ? (
+      <div class="space-y-10">
+        {monthGroups.map((group) => (
+          <section class="journal-month" data-month={group.key}>
+            <div class="flex items-baseline gap-3 mb-4">
+              <h2 class="font-serif text-xl font-semibold text-ink">{group.label}</h2>
+              <span class="text-xs text-muted">{group.items.length} 篇</span>
+            </div>
+            <div class="space-y-3">
+              {group.items.map((j) => <JournalCard journal={j} />)}
+            </div>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class="rounded-2xl border border-dashed border-line p-12 text-center text-muted">
+        <p class="font-serif text-ink mb-2">还没有日志</p>
+        <p class="text-sm">执行 <code class="text-accent">python scripts/new-log.py</code> 写下第一篇。</p>
+      </div>
+    )}
+  </div>
+</Layout>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.filter-chip');
+
+  function applyFilter(filter: string) {
+    document.querySelectorAll<HTMLElement>('.journal-card').forEach((card) => {
+      const mod = card.getAttribute('data-module');
+      const show = filter === 'all' || mod === filter;
+      card.classList.toggle('hidden', !show);
+    });
+
+    document.querySelectorAll<HTMLElement>('.journal-month').forEach((group) => {
+      const any = Array.from(group.querySelectorAll<HTMLElement>('.journal-card')).some(
+        (c) => !c.classList.contains('hidden')
+      );
+      group.classList.toggle('hidden', !any);
+    });
+
+    chips.forEach((chip) => {
+      const active = chip.getAttribute('data-filter') === filter;
+      chip.classList.toggle('bg-accent', active);
+      chip.classList.toggle('text-paper', active);
+      chip.classList.toggle('border-accent', active);
+      chip.classList.toggle('bg-surface', !active);
+      chip.classList.toggle('text-muted', !active);
+      chip.classList.toggle('border-line', !active);
+    });
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => applyFilter(chip.getAttribute('data-filter') || 'all'));
+  });
+</script>

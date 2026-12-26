@@ -4,6 +4,7 @@ description: "CUDA 算子优化笔记（一）：Nsight Compute 基础性能分�
 pubDate: 2026-11-02
 category: "cuda-optimization"
 order: 60
+status: done
 tags: ["CUDA"]
 ---
 # CUDA 算子优化笔记（一）：Nsight Compute 基础性能分析
@@ -26,7 +27,7 @@ $$
 需要注意，Nsight Compute 的综合 Throughput 指标通常取多个底层组成指标中峰值利用率最高的值，并不一定直接等于实际 FLOPS / 理论 FLOPS。
 
 ### 1.2 常见指标
-![image.png](/images/Nsight-Computer%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90_att1.png)
+![image.png](/images/Nsight-Computer%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90_att3.png)
 
 | 指标 | 定义 | 分析意义 |
 | :--- | :--- | :--- |
@@ -54,7 +55,7 @@ Throughput 越高不代表 Kernel 越快，只表示硬件的利用率高。
 Launch Statistics 记录 Kernel 的启动规模以及每个 Block 使用的硬件资源。
 
 ### 2.1 常见指标
-![image-2.png](/images/Nsight-Computer%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90_att2.png)
+![image-2.png](/images/Nsight-Computer%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90_att4.png)
 
 #### Grid Size 与 Block Size
 Grid Size：启动的 Thread Blocks 总数。

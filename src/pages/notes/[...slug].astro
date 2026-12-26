@@ -3,6 +3,7 @@ import { type CollectionEntry, getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import GuideContent from '../../components/GuideContent.astro';
 import { flattenChapterOrder } from '../../utils/chapterGrouping';
+import { getJournals } from '../../utils/stats';
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides', ({ data }) => !data.draft);
@@ -20,12 +21,17 @@ const allGuides = await getCollection('guides', ({ data }) => !data.draft);
 const sameCategory = flattenChapterOrder(
   allGuides.filter((g) => g.data.category === guide.data.category)
 );
+
+// 关联日志：frontmatter 中 chapter 指向本篇笔记 id
+const journals = await getJournals();
+const trail = journals.filter((j) => j.chapter === guide.id);
 ---
 
-<Layout title={`${guide.data.title} - AIInfra Notes`} description={guide.data.description} category={guide.data.category}>
+<Layout title={`${guide.data.title} - 笔记`} description={guide.data.description}>
   <GuideContent
     guide={guide}
     sameCategory={sameCategory}
-    urlPrefix="/guides"
+    urlPrefix="/notes"
+    trail={trail}
   />
 </Layout>

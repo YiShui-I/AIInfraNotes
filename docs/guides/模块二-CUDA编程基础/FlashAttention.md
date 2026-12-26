@@ -4,6 +4,7 @@ description: "1. 标准 Attention 的性能瓶颈 1.1 标准Attention计算流�
 pubDate: 2026-11-20
 category: "cuda-optimization"
 order: 40
+status: done
 tags: ["CUDA", "FlashAttention", "Attention"]
 ---
 ## 1. 标准 Attention 的性能瓶颈

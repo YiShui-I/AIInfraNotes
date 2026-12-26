@@ -1,70 +1,93 @@
-# AIInfra Notes
+# Denry 的学习日志
 
-> 从零开始搭建大模型 —— AI Infra 学习笔记
+> 记录 AI Infra 每天学了什么。纸感米白 + 墨绿的个人学习工作台，基于 Astro 构建，自动部署到 GitHub Pages。
 
-基于 [Astro](https://astro.build) 构建的静态文档站，支持：
+- 在线地址：<https://YiShui-I.github.io/AIInfraNotes/>
+- 仓库：<https://github.com/YiShui-I/AIInfraNotes>
 
-- Markdown 笔记（`docs/guides/`）
-- 代码高亮（Shiki，明暗双主题）
-- 数学公式（KaTeX，`$...$` / `$$...$$`）
-- 全文搜索（Pagefind，发布到 Pages 后生效）
-- 侧边栏模块分组、页内目录、上一篇/下一篇
+## 站点结构
+
+| 路由 | 说明 |
+|---|---|
+| `/` | 首页：今日状态、最近日志、学习热力图、模块进度、近 7 天投入 |
+| `/journal/` | 日志时间线：按月分组、学习热力图、按模块筛选 |
+| `/journal/2026-12-26/` | 单日日志：正文、时长、清单完成率、关联章节笔记、上一页/下一页 |
+| `/notes/` | 笔记书架：4 个模块的完成度和每章状态 |
+| `/notes/...` | 阅读页：保留目录 / KaTeX / Shiki / 搜索，底部有「学习轨迹」 |
+| `/progress/` | 进度页：连续记录、累计投入、热力图、模块进度、正在学习 |
+
+所有统计（连续天数、热力图、模块进度、清单完成率）都在构建时由 `docs/` 里的内容自动汇总，不需要手动填写数字。
+
+## 每天写日志
+
+```bash
+# 1. 生成当天模板（北京时间）
+python scripts/new-log.py
+
+# 也可以带参数
+python scripts/new-log.py --title "搞懂 KV Cache 两条路径" --minutes 90 --module nano-vllm
+python scripts/new-log.py --chapter "模块四-nano-vllm源码解读/4.3-模型骨架与核心算子"
+
+# 2. 编辑 docs/journal/YYYY-MM-DD.md，然后发布
+git add -A && git commit -m "log: 2026-12-27" && git push
+```
+
+日志文件：`docs/journal/YYYY-MM-DD.md`
+
+```yaml
+---
+date: 2026-12-27
+title: "搞懂 KV Cache 两条路径"      # 必填
+summary: "BlockManager 管分配，Prefix Caching 管复用"   # 卡片摘要，留空自动取正文首行
+tags: ["KV Cache"]
+module: nano-vllm        # 可选：prerequisites | cuda-optimization | inference-optimization | nano-vllm
+minutes: 90              # 可选：学习时长（分钟）
+chapter: "模块四-nano-vllm源码解读/4.3-模型骨架与核心算子"   # 可选：关联章节笔记
+---
+```
+
+正文建议分四段：`今日清单`（用 `- [x]` / `- [ ]` 写，会自动算完成率）、`今天学了什么`、`卡住了`、`明天`。
+
+## 维护笔记状态
+
+`docs/guides/<模块>/<章节>.md` 的 frontmatter 里：
+
+```yaml
+status: done      # done 已学完 | learning 学习中 | todo 未开始
+```
+
+- 现有 19 篇笔记默认 `done`；之后重新整理可直接改这个字段。
+- `learning` 的章节会出现在首页/进度页的「正在学习」里。
+- 运行 `python scripts/convert-notes.py` 从 `../AIInfra` 的 ipynb + 图片库重建笔记时，**会保留已有的 status**；新笔记默认 `learning`。
+
+## 目录结构
+
+```
+docs/journal/*.md         # 每日学习日志（自己写）
+docs/guides/<模块>/*.md   # 章节笔记（convert-notes.py 生成，可手动改 status）
+public/images/            # 笔记图片
+scripts/new-log.py        # 生成当天日志模板
+scripts/convert-notes.py  # 从 ../AIInfra 的 ipynb + 图片库重建 docs/guides 和图片
+src/content/config.ts     # 两个内容集合：guides / journal
+src/utils/site.ts         # 站点信息、日期与时长格式化
+src/utils/stats.ts        # 统计聚合：连续天数、热力图、模块进度、清单完成率
+src/pages/                # index / journal / notes / progress
+```
 
 ## 本地开发
 
 ```bash
 npm install
 npm run dev        # http://localhost:4321/AIInfraNotes/
+npm run build      # astro check + 构建 + pagefind 索引
+npm run preview
 ```
 
-## 目录结构
+## 部署
 
-```
-docs/guides/<模块>/<文章>.md   # 笔记正文（frontmatter 见下）
-public/images/                # 图片（笔记中写 /images/xxx.png，自动拼 base）
-scripts/convert-notes.py      # 从 ../AIInfra 的 ipynb + 图片库 重新生成笔记
-src/pages/guides/[...slug].astro
-src/components/               # 侧边栏、目录、搜索、复制按钮等
-astro.config.mjs              # site / base 配置
-```
-
-## 文章 frontmatter
-
-```yaml
----
-title: "4.3 模型骨架与核心算子"
-description: "一句话摘要"
-pubDate: 2026-12-25
-category: "nano-vllm"        # prerequisites | cuda-optimization | inference-optimization | nano-vllm
-order: 30
-tags: ["nano-vllm", "源码解读"]
----
-```
-
-## 从 notebook 重新生成
-
-改了 `../AIInfra` 里的 `.ipynb` 或 `图片库/` 后，在站点根目录执行：
-
-```bash
-python scripts/convert-notes.py
-```
-
-脚本会重建 `docs/guides/` 并把图片库复制到 `public/images/`。
-
-## 部署到 GitHub Pages
-
-- 仓库：<https://github.com/YiShui-I/AIInfraNotes>
-- 在线地址：<https://YiShui-I.github.io/AIInfraNotes/>
-- 每次 `git push` 到 `main` 自动触发 `.github/workflows/deploy.yml` 构建部署（GitHub Actions 为 Pages 的 Source）。
-
-本地改完笔记后同步：
-
-```bash
-python scripts/convert-notes.py   # 若改了 ../AIInfra 的 ipynb 或图片库
-npm run build                     # 可选：本地验证构建
-git add -A && git commit -m "update notes" && git push
-```
+push 到 `main` 分支后由 `.github/workflows/deploy.yml` 自动构建并部署到 GitHub Pages。
+首次上线时已在仓库上开启 Pages（Source = GitHub Actions），之后无需再操作。
 
 ## 模板来源
 
-站点视觉模板来自开源项目 [caomaolufei/AIInfraGuide](https://github.com/caomaolufei/AIInfraGuide)，已裁剪为仅保留笔记指南板块。
+最初视觉模板参考了开源项目 [caomaolufei/AIInfraGuide](https://github.com/caomaolufei/AIInfraGuide)，现已改写为个人学习日志的信息架构与纸感视觉。

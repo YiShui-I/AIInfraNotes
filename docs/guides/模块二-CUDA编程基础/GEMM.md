@@ -4,6 +4,7 @@ description: "GEMM（通用矩阵乘法优化） 0 CUDA算子设计流程 步骤
 pubDate: 2026-11-01
 category: "cuda-optimization"
 order: 50
+status: done
 tags: ["CUDA", "GEMM"]
 ---
 # GEMM（通用矩阵乘法优化）
@@ -25,7 +26,7 @@ C = AB , C_{m,n} = \sum_{k=1}^{K}A_{m,k} \times B_{k,n}
 $$
 其中，$A$的维度是$M \times K$，$B$的维度是$K \times N$，$C$的维度是$M \times N$。总共的浮点运算量为$2\times M\times N\times K $ FLOPs。
 
-![image](/images/GEMM_att1.png)
+![image](/images/GEMM_att2.png)
 
 ### 1.2 背景
 GEMM是深度学习中最常用的计算，也是最基础的计算。GEMM的计算量非常大，因此需要进行优化。

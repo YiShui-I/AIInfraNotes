@@ -6,25 +6,14 @@ import { groupByChapter } from '../utils/chapterGrouping';
 interface Props {
   /** 只显示指定分类，不传则显示全部 */
   categories?: CategorySlug[];
-  /** 链接前缀，如 '/cuda'，默认 '/guides' */
+  /** 链接前缀，默认 '/notes' */
   urlPrefix?: string;
 }
 
-const { categories, urlPrefix = '/guides' } = Astro.props;
+const { categories, urlPrefix = '/notes' } = Astro.props;
 
 const guides = await getCollection('guides', ({ data }) => !data.draft);
 const currentPath = decodeURIComponent(Astro.url.pathname);
-
-const gradientMap: Record<string, string> = {
-  'prerequisites': '#06B6D4',
-  'cuda-optimization': '#F59E0B',
-  'inference-optimization': '#8B5CF6',
-  'nano-vllm': '#10B981',
-};
-
-const categoriesToShow = categories
-  ? Object.entries(GUIDE_CATEGORIES).filter(([slug]) => categories.includes(slug as CategorySlug))
-  : Object.entries(GUIDE_CATEGORIES);
 
 const getGuidePath = (guideId: string) => {
   const base = import.meta.env.BASE_URL;
@@ -39,18 +28,20 @@ const isActivePath = (guideId: string) => {
   return normalizedCurrent === normalizedGuide;
 };
 
+const categoriesToShow = categories
+  ? Object.entries(GUIDE_CATEGORIES).filter(([slug]) => categories.includes(slug as CategorySlug))
+  : Object.entries(GUIDE_CATEGORIES);
+
 const grouped = categoriesToShow
   .map(([slug, meta]) => {
     const items = guides
       .filter((g) => g.data.category === slug)
       .sort((a, b) => a.data.order - b.data.order);
-    const chapterData = groupByChapter(items);
     return {
       slug: slug as CategorySlug,
       ...meta,
-      color: gradientMap[slug] || '#3B82F6',
       items,
-      chapterData,
+      chapterData: groupByChapter(items),
     };
   })
   .filter((group) => group.items.length > 0);
@@ -64,27 +55,24 @@ const grouped = categoriesToShow
 
       return (
         <div>
-          {/* Category header */}
           <div class="flex items-center gap-2.5 px-3 mb-2">
             <div class="w-1.5 h-1.5 rounded-full shrink-0" style={`background: ${group.color};`} />
-            <span class="text-xs font-semibold text-gray-900 dark:text-gray-100 tracking-wide truncate">
+            <span class="text-xs font-semibold text-ink tracking-wide truncate">
               {group.label}
             </span>
-            <span class="text-[10px] text-gray-400 dark:text-gray-500 font-medium ml-auto tabular-nums">
+            <span class="text-[10px] text-muted font-medium ml-auto tabular-nums">
               {group.items.length}
             </span>
           </div>
 
-          {/* Links */}
-          <ul class="relative ml-[11px] border-l border-gray-200 dark:border-white/[0.06] space-y-px">
-            {/* Ungrouped items first */}
+          <ul class="relative ml-[11px] border-l border-line space-y-px">
             {ungrouped.map((item) => {
               const href = getGuidePath(item.id);
               const isActive = isActivePath(item.id);
               return (
                 <li class="relative">
                   {isActive && (
-                    <div class="absolute left-0 top-1.5 bottom-1.5 w-[2px] -translate-x-[1px] rounded-full" style={`background: ${group.color};`} />
+                    <div class="absolute left-0 top-1.5 bottom-1.5 w-[2px] -translate-x-[1px] rounded-full bg-accent" />
                   )}
                   <a
                     href={href}
@@ -92,8 +80,8 @@ const grouped = categoriesToShow
                     class:list={[
                       'block ml-4 px-3 py-1.5 rounded-lg text-[13px] leading-snug transition-all duration-200 cursor-pointer',
                       isActive
-                        ? 'text-gray-900 dark:text-white font-medium bg-gray-100 dark:bg-white/[0.06]'
-                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04]',
+                        ? 'text-accent font-medium bg-accent-soft'
+                        : 'text-muted hover:text-ink hover:bg-ink/5',
                     ]}
                   >
                     {item.data.title}
@@ -102,7 +90,6 @@ const grouped = categoriesToShow
               );
             })}
 
-            {/* Chapter groups */}
             {hasChapters && chapters.map((ch) => {
               const chapterHref = getGuidePath(ch.chapter.id);
               const isChapterActive = isActivePath(ch.chapter.id);
@@ -112,12 +99,10 @@ const grouped = categoriesToShow
 
               return (
                 <li class="relative chapter-group" data-expanded={isExpanded ? 'true' : 'false'}>
-                  {/* Chapter active indicator */}
                   {isChapterActive && (
-                    <div class="absolute left-0 top-1.5 bottom-auto h-8 w-[2px] -translate-x-[1px] rounded-full" style={`background: ${group.color};`} />
+                    <div class="absolute left-0 top-1.5 bottom-auto h-8 w-[2px] -translate-x-[1px] rounded-full bg-accent" />
                   )}
 
-                  {/* Chapter header row */}
                   <div class="flex items-center ml-4">
                     <a
                       href={chapterHref}
@@ -125,15 +110,15 @@ const grouped = categoriesToShow
                       class:list={[
                         'flex-1 px-3 py-1.5 rounded-lg text-[13px] leading-snug transition-all duration-200 cursor-pointer font-medium',
                         isChapterActive
-                          ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-white/[0.06]'
-                          : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04]',
+                          ? 'text-accent bg-accent-soft'
+                          : 'text-ink/80 hover:text-ink hover:bg-ink/5',
                       ]}
                     >
                       {ch.chapter.data.title}
                     </a>
                     {hasChildren && (
                       <button
-                        class="chapter-toggle w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors shrink-0"
+                        class="chapter-toggle w-6 h-6 flex items-center justify-center text-muted hover:text-ink transition-colors shrink-0 cursor-pointer"
                         aria-label="展开/折叠"
                       >
                         <svg class:list={['w-3.5 h-3.5 transition-transform duration-200', isExpanded && 'rotate-90']} fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -143,16 +128,15 @@ const grouped = categoriesToShow
                     )}
                   </div>
 
-                  {/* Child articles */}
                   {hasChildren && (
-                    <ul class:list={['chapter-children ml-4 pl-3 border-l border-gray-100 dark:border-white/[0.04] space-y-px mt-px', !isExpanded && 'hidden']}>
+                    <ul class:list={['chapter-children ml-4 pl-3 border-l border-line/70 space-y-px mt-px', !isExpanded && 'hidden']}>
                       {ch.children.map((child) => {
                         const childHref = getGuidePath(child.id);
                         const isChildItemActive = isActivePath(child.id);
                         return (
                           <li class="relative">
                             {isChildItemActive && (
-                              <div class="absolute left-0 top-1.5 bottom-1.5 w-[2px] -translate-x-[1px] rounded-full" style={`background: ${group.color};`} />
+                              <div class="absolute left-0 top-1.5 bottom-1.5 w-[2px] -translate-x-[1px] rounded-full bg-accent" />
                             )}
                             <a
                               href={childHref}
@@ -160,8 +144,8 @@ const grouped = categoriesToShow
                               class:list={[
                                 'block ml-3 px-3 py-1.5 rounded-lg text-[12px] leading-snug transition-all duration-200 cursor-pointer',
                                 isChildItemActive
-                                  ? 'text-gray-900 dark:text-white font-medium bg-gray-100 dark:bg-white/[0.06]'
-                                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04]',
+                                  ? 'text-accent font-medium bg-accent-soft'
+                                  : 'text-muted hover:text-ink hover:bg-ink/5',
                               ]}
                             >
                               {child.data.title}
@@ -183,7 +167,6 @@ const grouped = categoriesToShow
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    // Scroll active link into view
     const sidebar = document.querySelector('.sidebar-scroll') as HTMLElement | null;
     const activeLink = sidebar?.querySelector('a[data-active="true"]') as HTMLElement | null;
     if (sidebar && activeLink) {
@@ -193,7 +176,6 @@ const grouped = categoriesToShow
       sidebar.scrollTop += offset;
     }
 
-    // Chapter toggle buttons
     document.querySelectorAll('.chapter-toggle').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();

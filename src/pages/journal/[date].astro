@@ -1,0 +1,123 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { getSiteStats } from '../../utils/stats';
+import { GUIDE_CATEGORIES } from '../../utils/categories';
+import {
+  getPath,
+  journalHref,
+  noteHref,
+  formatDateCN,
+  weekdayCN,
+  formatMinutes,
+} from '../../utils/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('journal', ({ data }) => !data.draft);
+  return entries.map((entry) => ({
+    params: { date: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const stats = await getSiteStats();
+const j = stats.journals.find((x) => x.id === entry.id) ?? {
+  id: entry.id,
+  title: entry.data.title,
+  summary: '',
+  minutes: entry.data.minutes ?? 0,
+  tags: entry.data.tags ?? [],
+  tasksDone: 0,
+  tasksTotal: 0,
+  module: entry.data.module,
+  chapter: entry.data.chapter,
+};
+
+const mod = j.module ? GUIDE_CATEGORIES[j.module] : null;
+const chapterNote = j.chapter ? stats.notes.find((n) => n.id === j.chapter) : null;
+
+const idx = stats.journals.findIndex((x) => x.id === j.id);
+const older = idx >= 0 ? stats.journals[idx + 1] ?? null : null;
+const newer = idx >= 0 ? stats.journals[idx - 1] ?? null : null;
+---
+
+<Layout title={`${j.title} - 日志`} description={j.summary || 'Denry 的学习日志'}>
+  <article class="max-w-3xl mx-auto px-5 sm:px-6 py-10 md:py-14">
+    <a href={getPath('/journal/')} class="text-xs text-muted hover:text-accent transition-colors">
+      ← 全部日志
+    </a>
+
+    <header class="mt-6 pb-7 border-b border-line">
+      <div class="flex items-center gap-2.5 text-xs mb-3">
+        <time datetime={j.id} class="text-accent font-medium tracking-wide">{formatDateCN(j.id)}</time>
+        <span class="text-line">·</span>
+        <span class="text-muted">{weekdayCN(j.id)}</span>
+      </div>
+
+      <h1 class="font-serif text-3xl md:text-4xl font-bold text-ink leading-tight">{j.title}</h1>
+
+      {j.summary && (
+        <p class="mt-4 text-base md:text-lg text-muted leading-relaxed">{j.summary}</p>
+      )}
+
+      <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+        {mod && (
+          <a
+            href={`${getPath('/notes/')}#${j.module}`}
+            class="px-2.5 py-1 rounded-full bg-accent-soft text-accent font-medium hover:opacity-80 transition-opacity"
+          >
+            {mod.label}
+          </a>
+        )}
+        {j.minutes > 0 && <span>学习 {formatMinutes(j.minutes)}</span>}
+        {j.tasksTotal > 0 && <span>清单完成 {j.tasksDone}/{j.tasksTotal}</span>}
+        {j.tags.map((t) => <span>#{t}</span>)}
+      </div>
+    </header>
+
+    <div class="prose max-w-none mt-8">
+      <Content />
+    </div>
+
+    {chapterNote && (
+      <div class="mt-10 rounded-2xl border border-line bg-surface/80 p-5">
+        <div class="text-[11px] text-muted tracking-[0.14em] uppercase mb-2">关联笔记</div>
+        <a
+          href={noteHref(chapterNote.id)}
+          class="font-serif text-lg font-semibold text-ink hover:text-accent transition-colors"
+        >
+          {chapterNote.title}
+        </a>
+        <p class="text-sm text-muted mt-1 leading-relaxed line-clamp-2">{chapterNote.description}</p>
+      </div>
+    )}
+
+    <nav class="mt-12 pt-6 border-t border-line grid grid-cols-2 gap-4">
+      {older ? (
+        <a
+          href={journalHref(older.id)}
+          class="group rounded-xl border border-line bg-surface/60 p-4 hover:border-accent/40 transition-colors"
+        >
+          <span class="block text-[11px] text-muted mb-1.5">← 更早的日志</span>
+          <span class="block text-sm font-medium text-ink group-hover:text-accent transition-colors line-clamp-1">
+            {older.title}
+          </span>
+        </a>
+      ) : <div />}
+      {newer ? (
+        <a
+          href={journalHref(newer.id)}
+          class="group rounded-xl border border-line bg-surface/60 p-4 hover:border-accent/40 transition-colors text-right"
+        >
+          <span class="block text-[11px] text-muted mb-1.5">更新的日志 →</span>
+          <span class="block text-sm font-medium text-ink group-hover:text-accent transition-colors line-clamp-1">
+            {newer.title}
+          </span>
+        </a>
+      ) : <div />}
+    </nav>
+  </article>
+</Layout>

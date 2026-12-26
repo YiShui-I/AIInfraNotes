@@ -4,6 +4,7 @@ description: "经典算子实现——Softmax与算子融合 1. Softmax数学基
 pubDate: 2026-11-12
 category: "cuda-optimization"
 order: 70
+status: done
 tags: ["CUDA", "Softmax"]
 ---
 # 经典算子实现——Softmax与算子融合

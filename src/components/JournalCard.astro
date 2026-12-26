@@ -1,0 +1,63 @@
+---
+import type { JournalMeta } from '../utils/stats';
+import { GUIDE_CATEGORIES } from '../utils/categories';
+import { journalHref, formatMinutes, parseYMD, weekdayCN } from '../utils/site';
+
+interface Props {
+  journal: JournalMeta;
+}
+
+const { journal: j } = Astro.props;
+const { m, d } = parseYMD(j.id);
+const mod = j.module ? GUIDE_CATEGORIES[j.module] : null;
+---
+
+<a
+  href={journalHref(j.id)}
+  data-module={j.module ?? 'other'}
+  class="journal-card group block rounded-2xl border border-line/80 bg-surface/80 p-4 sm:p-5 hover:bg-surface hover:border-accent/40 hover:shadow-[0_14px_36px_-24px_rgb(var(--c-ink)/0.45)] transition-all duration-300"
+>
+  <div class="flex items-start gap-4 sm:gap-5">
+    <div class="w-14 shrink-0 text-center rounded-xl bg-paper-soft border border-line/70 py-2">
+      <div class="text-[11px] text-muted tracking-wide">{m}月</div>
+      <div class="font-serif text-2xl leading-none text-ink mt-0.5">{d}</div>
+      <div class="text-[10px] text-muted mt-1">{weekdayCN(j.id)}</div>
+    </div>
+
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2 flex-wrap mb-1.5">
+        {mod && (
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-accent-soft text-accent font-medium">
+            {mod.shortLabel}
+          </span>
+        )}
+        {j.tasksTotal > 0 && (
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-warm/10 text-warm font-medium">
+            清单 {j.tasksDone}/{j.tasksTotal}
+          </span>
+        )}
+        {j.tags.slice(0, 3).map((t) => (
+          <span class="text-[11px] text-muted">#{t}</span>
+        ))}
+      </div>
+
+      <h3 class="font-serif text-[17px] sm:text-lg font-semibold text-ink leading-snug group-hover:text-accent transition-colors">
+        {j.title}
+      </h3>
+
+      {j.summary && (
+        <p class="mt-1.5 text-sm text-muted leading-relaxed line-clamp-2">{j.summary}</p>
+      )}
+
+      {j.minutes > 0 && (
+        <div class="mt-2.5 text-xs text-muted inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+          </svg>
+          {formatMinutes(j.minutes)}
+        </div>
+      )}
+    </div>
+  </div>
+</a>

@@ -1,0 +1,91 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getSiteStats } from '../../utils/stats';
+import { STATUS_META } from '../../utils/categories';
+import { formatMinutes, noteHref } from '../../utils/site';
+
+const stats = await getSiteStats();
+const { modules, notesSummary } = stats;
+const totalMinutes = modules.reduce((s, m) => s + m.minutes, 0);
+const overallPercent = notesSummary.total
+  ? Math.round((notesSummary.done / notesSummary.total) * 100)
+  : 0;
+---
+
+<Layout title="笔记" description="AI Infra 章节笔记书架：4 个模块、19 篇章节笔记与学习状态。">
+  <div class="max-w-5xl mx-auto px-5 sm:px-6 py-10 md:py-14">
+    <header class="mb-8">
+      <p class="text-[11px] font-semibold tracking-[0.22em] text-accent uppercase mb-3">Bookshelf</p>
+      <h1 class="font-serif text-3xl md:text-4xl font-bold text-ink">笔记书架</h1>
+      <p class="mt-2.5 text-sm text-muted max-w-xl leading-relaxed">
+        共 {notesSummary.total} 篇章节笔记，已学完 {notesSummary.done} 篇。
+        每篇的 <code class="text-accent">status</code> 字段决定进度：<code class="text-accent">done</code> 已学完、<code class="text-accent">learning</code> 学习中、<code class="text-accent">todo</code> 未开始。
+      </p>
+      <div class="mt-5 rounded-2xl border border-line bg-surface/80 p-4 sm:p-5">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="text-muted">整体进度</span>
+          <span class="tabular-nums text-ink/80">{notesSummary.done} / {notesSummary.total} · {overallPercent}%</span>
+        </div>
+        <div class="h-2 rounded-full bg-line/60 overflow-hidden">
+          <div class="h-full rounded-full bg-accent" style={`width: ${overallPercent}%`}></div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
+          <span>已学完 {notesSummary.done}</span>
+          <span>学习中 {notesSummary.learning}</span>
+          <span>未开始 {notesSummary.todo}</span>
+          {totalMinutes > 0 && <span>模块投入合计 {formatMinutes(totalMinutes)}</span>}
+        </div>
+      </div>
+    </header>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      {modules.map((m, i) => (
+        <section
+          id={m.slug}
+          class="scroll-mt-24 rounded-2xl border border-line bg-surface/85 p-5 sm:p-6 flex flex-col"
+        >
+          <div class="flex items-start justify-between gap-4 mb-3">
+            <div class="min-w-0">
+              <div class="text-[11px] tracking-[0.18em] uppercase text-accent mb-1.5">
+                Module 0{i + 1}
+              </div>
+              <h2 class="font-serif text-lg font-semibold text-ink leading-snug">{m.label}</h2>
+              <p class="text-xs text-muted mt-1.5 leading-relaxed">{m.description}</p>
+            </div>
+            <div class="font-serif text-2xl font-bold leading-none pt-1 shrink-0" style={`color: ${m.color};`}>
+              {String(m.done).padStart(2, '0')}
+              <span class="text-sm font-sans font-normal text-muted">/{m.total}</span>
+            </div>
+          </div>
+
+          <div class="h-1.5 rounded-full bg-line/60 overflow-hidden mb-2">
+            <div class="h-full rounded-full transition-all" style={`width: ${m.percent}%; background: ${m.color};`}></div>
+          </div>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted mb-4">
+            <span>已学完 {m.done}</span>
+            {m.learning > 0 && <span>学习中 {m.learning}</span>}
+            {m.todo > 0 && <span>未开始 {m.todo}</span>}
+            {m.minutes > 0 && <span>累计 {formatMinutes(m.minutes)}</span>}
+          </div>
+
+          <div class="mt-auto">
+            {m.notes.map((n) => (
+              <a
+                href={noteHref(n.id)}
+                class="group flex items-center gap-3 py-2.5 border-t border-line/60 first:border-t-0"
+              >
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style={`background: ${m.color};`}></span>
+                <span class="flex-1 min-w-0 text-sm text-ink/85 group-hover:text-accent transition-colors truncate">
+                  {n.title}
+                </span>
+                <span class:list={['text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0', STATUS_META[n.status].pill]}>
+                  {STATUS_META[n.status].label}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</Layout>

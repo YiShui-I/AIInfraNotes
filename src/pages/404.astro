@@ -1,25 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-const getPath = (path: string) => {
-  const base = import.meta.env.BASE_URL;
-  return base === '/' ? path : `${base.replace(/\/$/, '')}${path}`;
-};
+import { getPath } from '../utils/site';
 ---
 
-<Layout title="404 - 页面未找到">
-  <section class="py-32 text-center">
+<Layout title="页面未找到">
+  <section class="py-28 text-center">
     <div class="max-w-lg mx-auto px-6">
-      <div class="text-8xl font-bold bg-gradient-to-r from-[#007aff] to-[#5ac8fa] bg-clip-text text-transparent mb-6">
-        404
-      </div>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">页面未找到</h1>
-      <p class="text-gray-500 dark:text-gray-400 mb-8">你访问的页面不存在或已被移动</p>
+      <div class="font-serif text-7xl font-bold text-accent/70 mb-6">404</div>
+      <h1 class="font-serif text-2xl font-bold text-ink mb-3">这一页还没写</h1>
+      <p class="text-sm text-muted mb-8">你访问的页面不存在，或者已经被移动了。</p>
       <a
         href={getPath('/')}
-        class="inline-flex items-center gap-2 px-6 py-3 bg-[#007aff] text-white rounded-xl font-medium hover:bg-[#0062cc] transition-colors"
+        class="inline-flex items-center gap-2 px-6 py-3 bg-accent text-paper rounded-xl text-sm font-medium hover:bg-accent/90 transition-colors"
       >
-        返回首页
+        回到首页
       </a>
     </div>
   </section>

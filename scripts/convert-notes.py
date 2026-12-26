@@ -75,7 +75,7 @@ def strip_title_line(md: str, title: str) -> str:
 
 
 def convert_notebook(nb_path: Path, out_path: Path, category: str, order: int,
-                     base_tags: list, img_dir: Path):
+                     base_tags: list, img_dir: Path, status: str = 'learning'):
     nb = json.loads(nb_path.read_text(encoding='utf-8'))
     title = nb_path.stem
     parts = []
@@ -130,6 +130,7 @@ def convert_notebook(nb_path: Path, out_path: Path, category: str, order: int,
         f'pubDate: {mtime.strftime("%Y-%m-%d")}',
         f'category: {json.dumps(category)}',
         f'order: {order}',
+        f'status: {status}',
         f'tags: {json.dumps(tags, ensure_ascii=False)}',
         '---',
         '',
@@ -139,7 +140,8 @@ def convert_notebook(nb_path: Path, out_path: Path, category: str, order: int,
     return title
 
 
-def convert_plain_md(src: Path, out_path: Path, category: str, order: int, tags: list):
+def convert_plain_md(src: Path, out_path: Path, category: str, order: int, tags: list,
+                     status: str = 'learning'):
     text = src.read_text(encoding='utf-8').strip()
     title = 'nano-vllm 可以自己改进的点'
     desc = plain_text(text)[:80] or title
@@ -151,6 +153,7 @@ def convert_plain_md(src: Path, out_path: Path, category: str, order: int, tags:
         f'pubDate: {mtime.strftime("%Y-%m-%d")}',
         f'category: {json.dumps(category)}',
         f'order: {order}',
+        f'status: {status}',
         f'tags: {json.dumps(tags, ensure_ascii=False)}',
         '---',
         '',
@@ -160,16 +163,31 @@ def convert_plain_md(src: Path, out_path: Path, category: str, order: int, tags:
     return title
 
 
+def read_existing_statuses() -> dict:
+    """重建 docs/guides 之前，先记住已有笔记里的 status 字段。"""
+    statuses = {}
+    if not GUIDES_DIR.exists():
+        return statuses
+    for p in GUIDES_DIR.rglob('*.md'):
+        head = p.read_text(encoding='utf-8')[:1200]
+        m = re.search(r'^status:\s*(todo|learning|done)\s*$', head, re.M)
+        if m:
+            statuses[p.relative_to(GUIDES_DIR).as_posix()] = m.group(1)
+    return statuses
+
+
 def main():
     global lib_files
     if not SRC_ROOT.exists():
         print(f'源目录不存在: {SRC_ROOT}')
         sys.exit(1)
 
-    # 清空旧产物(仅限脚本自己管理的目录)
-    if GUIDES_DIR.exists():
-        shutil.rmtree(GUIDES_DIR)
-    GUIDES_DIR.mkdir(parents=True)
+    # 先保留已有笔记的 status（done/learning/todo），避免重建时丢失
+    existing_statuses = read_existing_statuses()
+    print(f'[status] 保留已有状态 {len(existing_statuses)} 条')
+
+    # 不删除整个目录：直接按原路径覆盖写入（保留已有 status 与目录结构，避免触发安全删除）
+    GUIDES_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1) 复制图片库
@@ -195,13 +213,17 @@ def main():
         for nb in nbs:
             order += 10
             out = GUIDES_DIR / out_dir / (clean_name(nb.stem) + '.md')
-            t = convert_notebook(nb, out, category, order, base_tags, IMAGES_DIR)
+            rel = out.relative_to(GUIDES_DIR).as_posix()
+            t = convert_notebook(nb, out, category, order, base_tags, IMAGES_DIR,
+                                 status=existing_statuses.get(rel, 'learning'))
             total += 1
             print(f'  [{category}] {nb.relative_to(SRC_ROOT)} -> {out.relative_to(SITE_ROOT)}')
         for md in mds:
             order += 10
             out = GUIDES_DIR / out_dir / (clean_name(md.stem) + '.md')
-            t = convert_plain_md(md, out, category, order, base_tags)
+            rel = out.relative_to(GUIDES_DIR).as_posix()
+            t = convert_plain_md(md, out, category, order, base_tags,
+                                 status=existing_statuses.get(rel, 'learning'))
             total += 1
             print(f'  [{category}] {md.relative_to(SRC_ROOT)} -> {out.relative_to(SITE_ROOT)}')
 
